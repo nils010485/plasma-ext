@@ -1,0 +1,12 @@
+{
+  "name": "plasma-user-neuralwatt",
+  "version": "0.1.0",
+  "description": "Real-time energy (kWh / J), power, carbon footprint, accurate billing and quota telemetry for Neuralwatt.",
+  "type": "module",
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}

@@ -1,0 +1,46 @@
+name: Publish Plasma Store
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: plasma-store-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build store index & tarballs
+        env:
+          # Optional: store your Ed25519 private key PEM (or base64) as a repo secret
+          # to sign plasma-store.json automatically.
+          PLASMA_STORE_SIGNING_KEY: ${{ secrets.PLASMA_STORE_SIGNING_KEY }}
+        run: |
+          node scripts/build-store.mjs build
+          node scripts/build-store.mjs verify
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

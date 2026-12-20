@@ -1,0 +1,88 @@
+{
+  "id": "neuralwatt",
+  "name": "Neuralwatt Energy & Billing",
+  "description": "Live energy use (kWh), power, carbon footprint and Neuralwatt quota for your session, in the TopBar and a workspace widget",
+  "version": "0.1.0",
+  "engines": {
+    "plasma": ">=2.4.0"
+  },
+  "sdk": {
+    "minVersion": "1.6.0"
+  },
+  "runtime": ["pi"],
+  "permissions": {
+    "network": ["api.neuralwatt.com", "*.neuralwatt.com"]
+  },
+  "contributes": {
+    "topbarChips": [
+      {
+        "slot": "energy",
+        "kind": "text",
+        "label": "Neuralwatt Energy",
+        "align": "right",
+        "priority": 40
+      }
+    ],
+    "paletteCommands": [
+      {
+        "id": "refresh-usage",
+        "title": "Neuralwatt: Refresh energy & quota",
+        "keywords": "neuralwatt energy kwh quota carbon usage",
+        "icon": "Zap"
+      },
+      {
+        "id": "session-summary",
+        "title": "Neuralwatt: Show session energy summary",
+        "keywords": "neuralwatt energy kwh summary co2 carbon",
+        "icon": "Leaf"
+      }
+    ],
+    "workspaceWidgets": [
+      {
+        "id": "energy",
+        "title": "Neuralwatt Energy",
+        "description": "Live kWh consumption, power, carbon footprint and Neuralwatt quota",
+        "icon": "Zap"
+      }
+    ],
+    "settingsSections": [
+      {
+        "id": "display",
+        "title": "Display & Metrics",
+        "items": [
+          {
+            "id": "show-topbar-chip",
+            "label": "Show TopBar energy chip",
+            "description": "Display live session kWh in the TopBar while using Neuralwatt",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "id": "energy-unit",
+            "label": "Energy unit",
+            "description": "Auto-scale between mWh, Wh and kWh or force a fixed unit",
+            "type": "select",
+            "enumValues": ["auto", "kwh", "wh"],
+            "default": "auto"
+          },
+          {
+            "id": "poll-account-metrics",
+            "label": "Sync account usage & quota",
+            "description": "Fetch /v1/quota, /v1/usage/summary and /v1/usage/energy (1 req/s safe)",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "id": "session-alert-kwh",
+            "label": "Session energy alert (kWh)",
+            "description": "Toast once when session energy reaches this kWh threshold (0 = off)",
+            "type": "number",
+            "default": 0,
+            "min": 0,
+            "max": 100
+          }
+        ]
+      }
+    ]
+  }
+}

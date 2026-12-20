@@ -1,0 +1,17 @@
+{
+  "id": "plasma-official",
+  "name": "Plasma Official Store",
+  "description": "Official curated extensions for Plasma.",
+  "maintainer": "Plasma",
+  "homepage": "https://plasma.begou.dev",
+  "baseUrl": "",
+  "catalog": {
+    "neuralwatt": {
+      "author": "Plasma",
+      "category": "telemetry",
+      "tags": ["energy", "kwh", "carbon", "billing", "quota", "neuralwatt"],
+      "icon": "Zap",
+      "homepage": "https://neuralwatt.com"
+    }
+  }
+}
