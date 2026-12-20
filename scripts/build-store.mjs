@@ -165,7 +165,27 @@ function packExtension(extDir, outTarGz) {
     throw new Error(`No files to pack in ${extDir}`);
   }
   fs.mkdirSync(path.dirname(outTarGz), { recursive: true });
-  execFileSync("tar", ["-czf", outTarGz, "-C", extDir, ...files], { stdio: "inherit" });
+  try {
+    execFileSync(
+      "tar",
+      [
+        "--sort=name",
+        "--mtime=@0",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "-czf",
+        outTarGz,
+        "-C",
+        extDir,
+        "--",
+        ...files,
+      ],
+      { stdio: "pipe", env: { ...process.env, GZIP: "-n" } },
+    );
+  } catch {
+    execFileSync("tar", ["-czf", outTarGz, "-C", extDir, "--", ...files], { stdio: "inherit" });
+  }
 }
 
 function cmdBuild(flags) {
@@ -276,7 +296,7 @@ function cmdKeygen(positional) {
   console.log(`Public key (base64): ${pubB64}`);
 }
 
-function cmdVerify(positional) {
+function cmdVerify(positional, flags = {}) {
   const outDir = path.resolve(ROOT, positional[0] ?? "dist");
   const indexPath = path.join(outDir, "plasma-store.json");
   const indexBytes = fs.readFileSync(indexPath);
@@ -296,7 +316,10 @@ function cmdVerify(positional) {
         }
       }
     } else {
-      const archivePath = path.join(outDir, ext.archiveUrl);
+      const archivePath = path.resolve(outDir, ext.archiveUrl);
+      if (!archivePath.startsWith(outDir + path.sep)) {
+        throw new Error(`Path traversal refused in archiveUrl for ${ext.id}: ${ext.archiveUrl}`);
+      }
       const actual = sha256File(archivePath);
       if (actual !== ext.sha256) {
         throw new Error(`SHA-256 mismatch for ${ext.id}@${ext.version}: expected ${ext.sha256}, got ${actual}`);
@@ -308,23 +331,31 @@ function cmdVerify(positional) {
     }
   }
 
+  const requireSigned = Boolean(flags["require-signed"]);
+  const expectedPubkey = typeof flags["expected-pubkey"] === "string"
+    ? flags["expected-pubkey"].trim()
+    : null;
   const sigPath = path.join(outDir, "plasma-store.json.sig");
   if (fs.existsSync(sigPath)) {
     const sig = readJson(sigPath);
     if (sig.algorithm !== "ed25519") {
       throw new Error(`Unsupported signature algorithm: ${sig.algorithm}`);
     }
-    if (index.publicKey && index.publicKey !== sig.publicKey) {
+    const sigPub = String(sig.publicKey ?? "").trim();
+    if (index.publicKey && String(index.publicKey).trim() !== sigPub) {
       throw new Error("Public key mismatch between plasma-store.json and plasma-store.json.sig");
     }
-    const pubKey = ed25519PublicKeyFromRawBase64(sig.publicKey);
+    if (expectedPubkey && sigPub !== expectedPubkey) {
+      throw new Error(`Public key mismatch: expected ${expectedPubkey}, got ${sigPub}`);
+    }
+    const pubKey = ed25519PublicKeyFromRawBase64(sigPub);
     const ok = crypto.verify(null, indexBytes, pubKey, Buffer.from(sig.signature, "base64"));
     if (!ok) {
       throw new Error("Ed25519 signature verification FAILED");
     }
-    console.log(`Signature OK (ed25519, key ${sig.publicKey.slice(0, 12)}…)`);
-  } else if (index.publicKey) {
-    throw new Error("plasma-store.json declares publicKey but plasma-store.json.sig is missing");
+    console.log(`Signature OK (ed25519, key ${sigPub.slice(0, 12)}…)`);
+  } else if (requireSigned || expectedPubkey || index.publicKey) {
+    throw new Error("plasma-store.json.sig is required but missing");
   } else {
     console.log("Unsigned index (SHA-256 package hashes verified)");
   }
@@ -349,7 +380,14 @@ function cmdServe(positional, flags) {
   };
 
   const server = http.createServer((req, res) => {
-    const reqPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+    let reqPath;
+    try {
+      reqPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+    } catch {
+      res.writeHead(400);
+      res.end("Bad Request");
+      return;
+    }
     const rel = reqPath === "/" ? "plasma-store.json" : reqPath.replace(/^\/+/, "");
     const abs = path.resolve(outDir, rel);
     if (!abs.startsWith(outDir + path.sep) && abs !== outDir) {
@@ -381,7 +419,7 @@ try {
   const { command, flags, positional } = parseArgs(process.argv.slice(2));
   if (command === "build") cmdBuild(flags);
   else if (command === "keygen") cmdKeygen(positional);
-  else if (command === "verify") cmdVerify(positional);
+  else if (command === "verify") cmdVerify(positional, flags);
   else if (command === "serve") cmdServe(positional, flags);
   else {
     console.error(`Unknown command: ${command}`);

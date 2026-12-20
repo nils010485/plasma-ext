@@ -3,7 +3,7 @@
   "name": "Plasma Official Store",
   "description": "Official curated extensions for Plasma.",
   "maintainer": "Plasma",
-  "homepage": "https://plasma.begou.dev",
+  "homepage": "https://github.com/nils010485/plasma-ext",
   "baseUrl": "",
   "catalog": {
     "neuralwatt": {

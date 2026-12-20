@@ -27,14 +27,16 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build store index & tarballs
+      - name: Build & sign store index and tarballs
         env:
-          # Optional: store your Ed25519 private key PEM (or base64) as a repo secret
-          # to sign plasma-store.json automatically.
           PLASMA_STORE_SIGNING_KEY: ${{ secrets.PLASMA_STORE_SIGNING_KEY }}
         run: |
+          if [ -z "$PLASMA_STORE_SIGNING_KEY" ]; then
+            echo "ERROR: PLASMA_STORE_SIGNING_KEY secret is required for the official store" >&2
+            exit 1
+          fi
           node scripts/build-store.mjs build
-          node scripts/build-store.mjs verify
+          node scripts/build-store.mjs verify --require-signed --expected-pubkey "nUqKvBiLKQnGaLl/J8rxg52V5YdrktfhGv1l6DBPfSs="
 
       - uses: actions/configure-pages@v5
 
