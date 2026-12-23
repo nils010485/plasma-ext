@@ -1,0 +1,9 @@
+{
+  "id": "code-lens",
+  "name": "Code Lens",
+  "description": "Review code without editing or simplify recent changes while preserving behavior. Includes /skill:plasma-review-code and /skill:plasma-simplify-code.",
+  "version": "1.0.0",
+  "runtime": [
+    "pi"
+  ]
+}

@@ -14,6 +14,15 @@ dist/                      # Generated static site to upload to your web server:
   packages/<id>-<ver>.tar.gz
 ```
 
+## Code Lens
+
+Enable **Code Lens** in Plasma and start a new session in any project:
+
+- `/skill:plasma-review-code` reviews recent changes without editing files.
+- `/skill:plasma-simplify-code focus on performance` applies behavior-preserving improvements. The focus is optional.
+
+On hosts with package skill discovery, select the skills in each persistent agent's profile. Give reviewers read access and simplifiers permission to edit and run tests. Disabling the extension removes its commands from new sessions without touching personal skills.
+
 ## Quick start
 
 ```bash

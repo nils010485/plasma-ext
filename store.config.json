@@ -6,6 +6,12 @@
   "homepage": "https://github.com/nils010485/plasma-ext",
   "baseUrl": "",
   "catalog": {
+    "code-lens": {
+      "author": "Plasma",
+      "category": "development",
+      "tags": ["skills", "review", "simplify", "refactoring"],
+      "icon": "Code"
+    },
     "neuralwatt": {
       "author": "Plasma",
       "category": "telemetry",
